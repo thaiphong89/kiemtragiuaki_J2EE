@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang chủ - Danh sách Học phần</title>
+    <!-- Thêm Bootstrap 5 từ CDN để giao diện đẹp mắt -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .course-img {
+            height: 200px;
+            object-fit: cover;
+        }
+        .card:hover {
+            transform: scale(1.02);
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<!-- Navbar/Header tham khảo -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm mb-5">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="navbar-brand fw-bold" href="/">📚 HỆ THỐNG ĐĂNG KÝ</a>
+        
+        <!-- Thanh Tìm kiếm trên Header -->
+        <form class="d-flex mx-lg-4 mx-2" action="/" method="get" style="flex-grow: 1; max-width: 350px;">
+            <input class="form-control me-2 rounded-pill shadow-sm border-0 px-3" type="search" name="keyword" th:value="${keyword}" placeholder="🔍 Tìm môn học..." aria-label="Search">
+            <button class="btn btn-warning rounded-pill fw-bold shadow-sm px-3" type="submit">Tìm</button>
+        </form>
+
+        <div>
+            <!-- Chỉ hiển thị cho Sinh viên đã đăng nhập -->
+            <a sec:authorize="hasRole('STUDENT')" href="/enroll/my-courses" class="btn btn-outline-light fw-bold shadow-sm me-2">📚 Khóa học Mở</a>
+            
+            <!-- Hiện khi CHƯA đăng nhập -->
+            <a sec:authorize="isAnonymous()" href="/login" class="btn btn-light text-primary fw-bold shadow-sm">Đăng Nhập</a>
+            <a sec:authorize="isAnonymous()" href="/register" class="btn btn-warning fw-bold shadow-sm ms-2">Đăng ký mới</a>
+            
+            <a href="/admin/courses" class="btn btn-outline-light ms-2">Admin DB</a>
+            
+            <!-- Hiện nút Logout nếu ĐÃ đăng nhập -->
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display:inline;" class="ms-2">
+                <button type="submit" class="btn btn-danger fw-bold shadow-sm">Thoát ra</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container mb-5">
+    <!-- Hiển thị thông báo kết quả Đăng ký học phần (Enroll Status) -->
+    <div th:if="${enrollSuccess}" class="alert alert-success text-center fw-bold shadow-sm mb-4" role="alert" th:text="${enrollSuccess}"></div>
+    <div th:if="${enrollError}" class="alert alert-warning text-center shadow-sm mb-4 text-danger fw-bold border-danger" role="alert" th:text="${enrollError}"></div>
+
+    <!-- Hiển thị báo hiệu khi tạo mới Sinh viên thành công -->
+    <div th:if="${param.success}" class="alert alert-success text-center fw-bold shadow-sm mb-4" role="alert">
+        🎉 Xin chúc mừng! Bạn đã đăng ký Tài khoản Sinh viên thành công!
+    </div>
+
+    <div class="text-center mb-5">
+        <h1 class="fw-bold text-dark">Danh sách Học phần</h1>
+        <p class="text-muted">Khám phá các học phần và đăng ký tham gia</p>
+    </div>
+
+
+    <!-- Danh sách các thẻ course (2đ) -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <!-- Sử dụng Thymeleaf each để lặp qua danh sách học phần -->
+        <div class="col" th:each="course : ${courses}">
+            <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
+                <!-- Hình ảnh minh họa -->
+                <img th:src="${course.imageUrl}" class="card-img-top course-img" alt="Hình ảnh khóa học">
+                <div class="card-body">
+                    <!-- Tên học phần -->
+                    <h5 class="card-title fw-bold text-primary mb-3" th:text="${course.name}">Tên học phần</h5>
+                    
+                    <ul class="list-unstyled mb-0">
+                        <!-- Giảng viên -->
+                        <li class="mb-2">
+                            <i class="text-secondary me-2"></i> 
+                            <strong>Giảng viên:</strong> <span th:text="${course.instructor}">Tên giảng viên</span>
+                        </li>
+                        <!-- Số tín chỉ -->
+                        <li>
+                            <i class="text-secondary me-2"></i> 
+                            <strong>Số tín chỉ:</strong> 
+                            <span class="badge bg-success" th:text="${course.credits} + ' TC'">3 TC</span>
+                        </li>
+                    </ul>
+
+                    <!-- Nút Đăng ký học phần chỉ hiện khi sở hữu quyền ROLE_STUDENT -->
+                    <div sec:authorize="hasRole('STUDENT')" class="mt-4 text-center">
+                        <a th:href="@{/enroll/{id}(id=${course.id})}" class="btn btn-outline-success fw-bold w-100 shadow-sm border-2">🎓 Đăng ký Học (Enroll)</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phân trang (mỗi trang có 5 học phần - 0.5đ) -->
+    <nav aria-label="Page navigation" class="mt-5" th:if="${totalPages > 0}">
+        <ul class="pagination justify-content-center pagination-lg shadow-sm">
+            <!-- Nút trang trước -->
+            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                <a class="page-link" th:href="@{/(page=${currentPage - 1}, keyword=${keyword})}">&laquo; Trước</a>
+            </li>
+            
+            <!-- Danh sách các trang -->
+            <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
+                th:classappend="${currentPage == i} ? 'active'">
+                <a class="page-link" th:href="@{/(page=${i}, keyword=${keyword})}" th:text="${i}">1</a>
+            </li>
+            
+            <!-- Nút trang sau -->
+            <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{/(page=${currentPage + 1}, keyword=${keyword})}">Sau &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-4 mt-auto">
+    <p class="mb-0">© 2026 Hệ thống Quản lý Học phần. Bài kiểm tra giữa kì.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

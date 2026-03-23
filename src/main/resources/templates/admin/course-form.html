@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${course.id != null ? 'Cập nhật Học phần' : 'Thêm Học phần mới'}">Quản lý Học Phần</title>
+    <!-- Thêm Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<!-- Navbar Admin -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/admin/courses">⚙️ ADMIN - QUẢN LÝ HỌC PHẦN</a>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <!-- Box chứa Form -->
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0 fw-bold" th:text="${course.id != null ? ' Cập nhật Học phần: ' + course.name : '➕ Thêm Học phần mới'}"></h4>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <!-- Form bắt đầu (Dùng chung cho cả Create và Update) -->
+                    <!-- method="post" sẽ gửi dữ liệu về Controller mapping với /admin/courses/save -->
+                    <form th:action="@{/admin/courses/save}" th:object="${course}" method="post">
+                        
+                        <!-- Trường ẩn để lưu lại ID của Học phần đang cập nhật (Update) -->
+                        <input type="hidden" th:field="*{id}">
+                        
+                        <!-- Tên Khóa học -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-secondary">Tên học phần (*)</label>
+                            <input type="text" class="form-control form-control-lg bg-light" 
+                                   th:field="*{name}" required placeholder="Nhập tên khóa học môn học">
+                        </div>
+
+                        <div class="row mb-4">
+                            <!-- Số tín chỉ -->
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label class="form-label fw-bold text-secondary">Số tín chỉ (*)</label>
+                                <input type="number" class="form-control form-control-lg bg-light" 
+                                       th:field="*{credits}" required min="1" max="10">
+                            </div>
+                            <!-- Giảng viên -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-secondary">Giảng viên phụ trách (*)</label>
+                                <input type="text" class="form-control form-control-lg bg-light" 
+                                       th:field="*{instructor}" required placeholder="Tên giảng viên">
+                            </div>
+                        </div>
+
+                        <!-- URL Hình ảnh -->
+                        <div class="mb-5">
+                            <label class="form-label fw-bold text-secondary">Đường dẫn Hình ảnh (URL)</label>
+                            <input type="url" class="form-control form-control-lg bg-light" 
+                                   th:field="*{imageUrl}" placeholder="https://vd-anh.com/hinh-anh.jpg" required>
+                        </div>
+
+                        <!-- Các nhóm nút Hủy/Lưu -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="/admin/courses" class="btn btn-outline-secondary btn-lg px-4"> Hủy bỏ</a>
+                            <button type="submit" class="btn btn-success btn-lg px-5 fw-bold shadow">
+                                <span th:text="${course.id != null ? ' Lưu thay đổi' : ' Thêm mới'}">Lưu</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <!-- Gợi ý link -->
+            <div class="text-center mt-3">
+                <a href="/" class="text-decoration-none text-muted">Trở lại góc nhìn của Sinh viên ?</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

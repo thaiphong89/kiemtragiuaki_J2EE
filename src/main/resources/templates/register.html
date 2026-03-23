@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký Tài khoản Sinh viên</title>
+    <!-- Nhúng thư viện Bootstrap 5 cho đẹp -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .register-container {
+            max-width: 500px;
+            margin: auto;
+            margin-top: 5rem;
+        }
+        .register-card { border-radius: 12px; border: none; }
+        .register-btn { border-radius: 50px; }
+    </style>
+</head>
+<body class="bg-light">
+
+<!-- Navbar trang nhã -->
+<nav class="navbar navbar-dark bg-primary shadow-sm">
+    <div class="container justify-content-center">
+        <a class="navbar-brand fw-bold" href="/">📋 HỆ THỐNG QUẢN LÝ ĐÀO TẠO</a>
+    </div>
+</nav>
+
+<div class="container container-fluid register-container">
+    <div class="card shadow-lg register-card overflow-hidden">
+        
+        <!-- Header xanh lá biểu thị Đăng Ký -->
+        <div class="card-header bg-success text-white text-center py-4">
+            <h3 class="fw-bold mb-0">Tạo Tài Khoản Mới</h3>
+            <p class="mb-0 text-light mt-1">Đăng ký để ghi danh vào các Khóa học</p>
+        </div>
+
+        <div class="card-body p-4 p-md-5 bg-white">
+            
+            <!-- Vùng hiển thị lỗi (ví dụ: trùng ID, trùng Email) -->
+            <div th:if="${error}" class="alert alert-danger text-center fw-bold rounded-3 shadow-sm" role="alert" th:text="${error}">
+                Lỗi đăng ký
+            </div>
+
+            <!-- Khởi tạo Form dùng Thymeleaf -->
+            <form th:action="@{/register}" th:object="${student}" method="post">
+                
+                <!-- Bắt buộc phải có: Username -->
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-bold">Tên đăng nhập (Username) *</label>
+                    <input type="text" class="form-control form-control-lg bg-light" 
+                           th:field="*{username}" required placeholder="Tên ID sinh viên..." autocomplete="off">
+                </div>
+
+                <!-- Bắt buộc phải có: Email, trình duyệt sẽ tự validate @ -->
+                <div class="mb-4">
+                    <label class="form-label text-muted fw-bold">Địa chỉ Email liên lạc *</label>
+                    <input type="email" class="form-control form-control-lg bg-light" 
+                           th:field="*{email}" required placeholder="your.email@school.edu.vn" autocomplete="off">
+                </div>
+
+                <!-- Bắt buộc phải có: Password -->
+                <div class="mb-5">
+                    <label class="form-label text-muted fw-bold">Mật khẩu bảo mật *</label>
+                    <input type="password" class="form-control form-control-lg bg-light" 
+                           th:field="*{password}" required placeholder="*******">
+                </div>
+
+                <!-- Nút ấn submit POST -->
+                <div class="d-grid gap-3">
+                    <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm register-btn">
+                        🚀 XÁC NHẬN ĐĂNG KÝ
+                    </button>
+                    <!-- Link quay về giao diện xem học phần -->
+                    <a href="/" class="btn btn-outline-secondary register-btn">
+                        Trở lại Trang chủ
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
